@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iNotess — фокусник</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>iNotess — фокусник</h1>
+    <p>Код сессии: <strong id="room"></strong></p>
+    <p>Короткая ссылка для зрителя: <code id="short"></code></p>
+    <div class="notice">
+      <h2>Ввод зрителя</h2>
+      <div id="log" style="white-space:pre-wrap; min-height:80px;"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const room = params.get('room') || Math.random().toString(36).slice(2, 7).toUpperCase();
+    document.getElementById('room').textContent = room;
+    document.getElementById('short').textContent = `${location.origin}/r/${room}`;
+    history.replaceState(null, '', `?room=${room}`);
+
+    const socket = io();
+    socket.emit('join', room, 'magician');
+
+    const log = document.getElementById('log');
+    let logHistory = [];
+
+    socket.on('viewer-input', ({ text, prev, diff, ts }) => {
+      const time = new Date(ts).toLocaleTimeString();
+      let marker = '✏️';
+      if (diff === 'add') marker = '➕';
+      else if (diff === 'del') marker = '➖';
+
+      logHistory.push({ time, marker, text });
+      const last = logHistory.slice(-20).reverse();
+      log.innerHTML = last.map(h =>
+        `<div><span style="color:var(--muted)">${h.time}</span> ${h.marker} <code>${escapeHtml(h.text)}</code></div>`
+      ).join('');
+      log.scrollTop = log.scrollHeight;
+    });
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+  </script>
+</body>
+</html>

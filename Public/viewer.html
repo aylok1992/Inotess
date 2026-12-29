@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.json">
+  <title>iNotess</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="wrap"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const room = new URLSearchParams(location.search).get('room') || 'DEMO';
+    const socket = io();
+    socket.emit('join', room, 'viewer');
+
+    const lang = (navigator.language || 'ru').startsWith('ru') ? 'ru' : 'en';
+    const T = {
+      ru: {
+        choosePlatform: 'Выберите вашу платформу',
+        platformConsent: 'Продолжая, вы соглашаетесь, что ваши действия видны фокуснику. Это часть магического представления.',
+        android: 'Android',
+        ios: 'iOS',
+        notes: 'Заметки',
+        placeholder: 'Начните писать...',
+      },
+      en: {
+        choosePlatform: 'Choose your platform',
+        platformConsent: 'By continuing you agree that your actions are visible to the magician. This is part of the magic performance.',
+        android: 'Android',
+        ios: 'iOS',
+        notes: 'Notes',
+        placeholder: 'Start typing...',
+      }
+    };
+    const t = T[lang];
+
+    const app = document.getElementById('app');
+    let platform = null;
+
+    function renderPlatform() {
+      app.innerHTML = `
+        <div class="notice"><h2>${t.choosePlatform}</h2></div>
+        <div class="row">
+          <label class="platform-card" data-platform="android">
+            <input type="checkbox" class="platform-check" id="check-android" disabled>
+            <span class="platform-label">${t.android}</span>
+          </label>
+          <label class="platform-card" data-platform="ios">
+            <input type="checkbox" class="platform-check" id="check-ios" disabled>
+            <span class="platform-label">${t.ios}</span>
+          </label>
+        </div>
+        <p class="consent-note" id="consentNote" style="display:none;">${t.platformConsent}</p>
+      `;
+
+      const cards = document.querySelectorAll('.platform-card');
+      const checkAndroid = document.getElementById('check-android');
+      const checkIos = document.getElementById('check-ios');
+      const note = document.getElementById('consentNote');
+
+      cards.forEach(card => {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          const p = card.dataset.platform;
+          platform = p;
+
+          checkAndroid.checked = false;
+          checkIos.checked = false;
+          if (p === 'android') checkAndroid.checked = true;
+          if (p === 'ios') checkIos.checked = true;
+
+          note.style.display = 'block';
+
+          cards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+
+          // сразу переходим к заметкам
+          socket.emit('consent', { room, platform, ts: Date.now() });
+          setTimeout(renderNotes, 300);
+        });
+      });
+    }
+
+    function renderNotes() {
+      document.body.dataset.platform = platform;
+
+      if (platform === 'android') {
+        app.innerHTML = `
+          <div class="android-notes">
+            <div class="android-topbar">
+              <button class="android-icon" aria-label="Back">←</button>
+              <div class="android-topbar-right">
+                <button class="android-icon" aria-label="Undo">↶</button>
+                <button class="android-icon" aria-label="Redo">↷</button>
+                <button class="android-icon android-done" id="androidDone" aria-label="Done">✓</button>
+              </div>
+            </div>
+            <input id="noteTitle" class="android-title" placeholder="Заголовок">
+            <div class="android-meta">
+              <span id="androidDate">${new Date().toLocaleDateString('ru-RU')} ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</span>
+              <span class="android-meta-sep">|</span>
+              <span id="androidCount">0 символов</span>
+            </div>
+            <textarea id="note" class="android-content" placeholder="Начните ввод"></textarea>
+          </div>
+        `;
+      } else {
+        app.innerHTML = `
+          <div class="ios-notes">
+            <div class="ios-topbar">
+              <button class="ios-back">‹ Все iCloud</button>
+              <div class="ios-topbar-right">
+                <button class="ios-icon" aria-label="Menu">⋯</button>
+                <button class="ios-done" id="iosDone">Готово</button>
+              </div>
+            </div>
+            <input id="noteTitle" class="ios-title-input" placeholder="Заголовок">
+            <textarea id="note" class="ios-content" placeholder="${t.placeholder}"></textarea>
+          </div>
+        `;
+      }
+
+      const note = document.getElementById('note');
+      note.focus();
+
+      let prevText = '';
+      function send(text) {
+        let diff = 'edit';
+        if (text.length > prevText.length) diff = 'add';
+        else if (text.length < prevText.length) diff = 'del';
+        socket.emit('viewer-input', { room, text, prev: prevText, diff });
+        prevText = text;
+      }
+
+      note.addEventListener('input', () => {
+        send(note.value);
+        const count = document.getElementById('androidCount');
+        if (count) count.textContent = `${note.value.length} символов`;
+      });
+
+      const titleInput = document.getElementById('noteTitle');
+      if (titleInput) {
+        titleInput.addEventListener('input', () => {
+          send(titleInput.value + '\n' + note.value);
+        });
+      }
+
+      const doneBtn = document.getElementById('androidDone');
+      if (doneBtn) {
+        doneBtn.onclick = () => {
+          note.blur();
+          if (titleInput) titleInput.blur();
+        };
+      }
+
+      const iosDone = document.getElementById('iosDone');
+      if (iosDone) {
+        iosDone.onclick = () => {
+          note.blur();
+          if (titleInput) titleInput.blur();
+        };
+      }
+
+      const notesRoot = document.querySelector('.android-notes, .ios-notes');
+      if (notesRoot) {
+        notesRoot.addEventListener('click', (e) => {
+          if (e.target === notesRoot) {
+            note.blur();
+            if (titleInput) titleInput.blur();
+          }
+        });
+      }
+    }
+
+    renderPlatform();
+  </script>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #6b7280;
+  --accent: #f5c518;
+  --card: #f9fafb;
+  --border: #e5e7eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0c;
+    --fg: #f5f5f5;
+    --muted: #9ca3af;
+    --accent: #f5c518;
+    --card: #17181a;
+    --border: #2a2b2e;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 24px; }
+.notice {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.btn {
+  display: inline-block;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn.primary { background: var(--accent); color: #111; border-color: transparent; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Платформы */
+.platform-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .15s, background .15s;
+}
+.platform-card.selected {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.platform-check {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  pointer-events: none;
+}
+.platform-label { font-size: 1.1rem; font-weight: 600; }
+.consent-note {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+#continueBtn { margin-top: 16px; width: 100%; }
+
+/* Заметки */
+.notes-shell {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+.notes-header {
+  padding: 12px 16px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+.notes-area {
+  width: 100%;
+  min-height: 220px;
+  padding: 16px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1.05rem;
+  font-family: inherit;
+}
+.notes-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Стилизация под платформы */
+body[data-platform="ios"] .notes-shell {
+  border-radius: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+body[data-platform="ios"] .notes-header {
+  background: #f5c518;
+  color: #111;
+}
+body[data-platform="android"] .notes-shell {
+  border-radius: 8px;
+  font-family: Roboto, "Segoe UI", sans-serif;
+}
+body[data-platform="android"] .notes-header {
+  background: var(--card);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: .85rem;
+}
+
+/* Лента истории на странице фокусника */
+#log div {
+  padding: 2px 0;
+  font-size: 0.95rem;
+}
+#log code {
+  background: var(--card);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+/* ===== iOS: Apple Notes (тема следует системной) ===== */
+body[data-platform="ios"] {
+  --ios-bg: #ffffff;
+  --ios-fg: #111111;
+  --ios-muted: #8e8e93;
+  --ios-accent: #f5c518;
+  --ios-border: #e5e5ea;
+  --ios-bottom: #f2f2f7;
+  --ios-placeholder: #c7c7cc;
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-platform="ios"] {
+    --ios-bg: #000000;
+    --ios-fg: #ffffff;
+    --ios-muted: #8e8e93;
+    --ios-accent: #ffd60a;
+    --ios-border: #2c2c2e;
+    --ios-bottom: #1c1c1e;
+    --ios-placeholder: #48484a;
+  }
+}
+
+.ios-notes {
+  background: var(--ios-bg);
+  color: var(--ios-fg);
+  min-height: 100vh;
+  margin: -24px;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.ios-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+}
+.ios-back {
+  background: transparent;
+  border: 0;
+  color: var(--ios-accent);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 8px 4px;
+}
+.ios-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ios-icon {
+  background: transparent;
+  border: 0;
+  color: var(--ios-accent);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 50%;
+}
+.ios-done {
+  background: transparent;
+  border: 0;
+  color: var(--ios-accent);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px;
+}
+.ios-title-input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ios-fg);
+  font-size: 28px;
+  font-weight: 700;
+  padding: 8px 16px;
+  font-family: inherit;
+}
+.ios-title-input::placeholder { color: var(--ios-placeholder); }
+.ios-content {
+  flex: 1;
+  width: 100%;
+  min-height: 300px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ios-fg);
+  font-size: 17px;
+  line-height: 1.6;
+  padding: 0 16px;
+  font-family: inherit;
+}
+.ios-content::placeholder { color: var(--ios-placeholder); }
+
+/* ===== Android: Samsung Notes (тема следует системной) ===== */
+body[data-platform="android"] {
+  --and-bg: #000000;
+  --and-fg: #e5e5e5;
+  --and-muted: #8a8a8a;
+  --and-placeholder: #4a4a4a;
+  --and-accent: #f5c518;
+  --and-border: #222222;
+  --and-bottom: #0a0a0a;
+  --and-hover: #1a1a1a;
+  --and-mindmap-bg: #2a2200;
+  --and-mindmap-border: #4a3b00;
+}
+
+@media (prefers-color-scheme: light) {
+  body[data-platform="android"] {
+    --and-bg: #ffffff;
+    --and-fg: #111111;
+    --and-muted: #6b7280;
+    --and-placeholder: #9ca3af;
+    --and-accent: #f5c518;
+    --and-border: #e5e7eb;
+    --and-bottom: #f9fafb;
+    --and-hover: #f3f4f6;
+    --and-mindmap-bg: #fffbeb;
+    --and-mindmap-border: #f5c518;
+  }
+}
+
+.android-notes {
+  background: var(--and-bg);
+  color: var(--and-fg);
+  min-height: 100vh;
+  margin: -24px;
+  padding: 0;
+  font-family: Roboto, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.android-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+}
+.android-topbar-right {
+  display: flex;
+  gap: 8px;
+}
+.android-icon {
+  background: transparent;
+  border: 0;
+  color: var(--and-fg);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+}
+.android-icon:hover { background: var(--and-hover); }
+.android-done { color: var(--and-accent); font-weight: 700; }
+.android-title {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--and-fg);
+  font-size: 28px;
+  font-weight: 500;
+  padding: 8px 16px;
+}
+.android-title::placeholder { color: var(--and-placeholder); }
+.android-meta {
+  padding: 0 16px 12px;
+  font-size: 13px;
+  color: var(--and-muted);
+}
+.android-meta-sep { margin: 0 8px; }
+.android-content {
+  flex: 1;
+  width: 100%;
+  min-height: 260px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--and-fg);
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 0 16px;
+  font-family: inherit;
+}
+.android-content::placeholder { color: var(--and-placeholder); }
+.android-mindmap {
+  margin: 0 16px 12px;
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--and-mindmap-border);
+  border-radius: 12px;
+  background: var(--and-mindmap-bg);
+  color: var(--and-accent);
+  font-size: 14px;
+}
+
