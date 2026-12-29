@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>iNotess — фокусник</title>
   <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 </head>
 <body>
   <div class="wrap">
@@ -15,9 +17,9 @@
 
     <div id="qr" style="margin:12px 0;"></div>
 
-    <p>Зритель: <span id="online" style="color:var(--muted)">офлайн</span></p>
+    <p>Зритель: <span id="online" style="color:#b91c1c">офлайн</span></p>
 
-    <button id="newSession" type="button">Новая сессия</button>
+    <button id="clearBtn" type="button">Очистить</button>
 
     <div class="notice">
       <h2>Ввод зрителя</h2>
@@ -28,22 +30,21 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const room = params.get('room') || Math.random().toString(36).slice(2, 7).toUpperCase();
+    const room = params.get('room') || 'INOTESS';
     document.getElementById('room').textContent = room;
     const shortUrl = `${location.origin}/r/${room}`;
     document.getElementById('short').textContent = shortUrl;
     history.replaceState(null, '', `?room=${room}`);
 
-    // QR-код
     const qr = document.getElementById('qr');
     qr.innerHTML = `<img alt="QR" width="160" height="160"
       src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(shortUrl)}">`;
 
     const onlineEl = document.getElementById('online');
-  const setOnline = (on) => {
-   onlineEl.textContent = on ? 'онлайн' : 'офлайн';
-   onlineEl.style.color = on ? '#22c55e' : '#b91c1c';
- };
+    const setOnline = (on) => {
+      onlineEl.textContent = on ? 'онлайн' : 'офлайн';
+      onlineEl.style.color = on ? '#22c55e' : '#b91c1c';
+    };
 
     const socket = io();
     socket.emit('join', room, 'magician');
@@ -53,6 +54,12 @@
 
     const log = document.getElementById('log');
     let logHistory = [];
+
+    socket.on('room-cleared', () => {
+      logHistory = [];
+      log.innerHTML = '';
+      setOnline(false);
+    });
 
     socket.on('viewer-input', ({ text, prev, diff, ts }) => {
       const time = new Date(ts).toLocaleTimeString();
@@ -68,9 +75,10 @@
       log.scrollTop = log.scrollHeight;
     });
 
-    document.getElementById('newSession').addEventListener('click', () => {
-      const newRoom = Math.random().toString(36).slice(2, 7).toUpperCase();
-      location.search = `?room=${newRoom}`;
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      logHistory = [];
+      log.innerHTML = '';
+      socket.emit('clear-room', room);
     });
 
     function escapeHtml(s) {
