@@ -14,17 +14,25 @@ app.get('/r/:code', (req, res) => {
 });
 
 io.on('connection', (socket) => {
+  let joinedRoom = null;
+  let joinedRole = null;
+
   socket.on('join', (room, role) => {
+    joinedRoom = room;
+    joinedRole = role;
     socket.join(room);
     socket.emit('joined', { room, role });
+
+    // Если зритель — сообщаем фокуснику, что он онлайн
+    if (role === 'viewer') {
+      io.to(room).emit('viewer-online', { room });
+    }
   });
 
-  // Фиксация согласия (лог)
   socket.on('consent', ({ room, platform, ts }) => {
     console.log(`[consent] room=${room} platform=${platform} ts=${ts}`);
   });
 
-  // Live-трансляция ввода + история изменений
   socket.on('viewer-input', ({ room, text, prev, diff }) => {
     io.to(room).emit('viewer-input', {
       text,
@@ -32,6 +40,12 @@ io.on('connection', (socket) => {
       diff,
       ts: Date.now(),
     });
+  });
+
+  socket.on('disconnect', () => {
+    if (joinedRoom && joinedRole === 'viewer') {
+      io.to(joinedRoom).emit('viewer-offline', { room: joinedRoom });
+    }
   });
 });
 
