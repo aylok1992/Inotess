@@ -19,10 +19,10 @@
   <script>
     const room = new URLSearchParams(location.search).get('room') || 'DEMO';
     const socket = io();
-    const savedPlatform = localStorage.getItem('inotess_platform');
+    const savedPlatform = sessionStorage.getItem('inotess_platform');
 
     socket.on('room-cleared', () => {
-      localStorage.removeItem('inotess_platform');
+      sessionStorage.removeItem('inotess_platform');
       document.body.innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:system-ui;text-align:center;padding:20px">
           <div style="font-size:48px;margin-bottom:16px">📡</div>
@@ -95,7 +95,7 @@
           cards.forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
 
-          localStorage.setItem('inotess_platform', platform);
+          sessionStorage.setItem('inotess_platform', platform);
 
           socket.emit('consent', { room, platform, ts: Date.now() });
           setTimeout(renderNotes, 300);
