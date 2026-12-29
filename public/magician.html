@@ -17,7 +17,14 @@
 
     <div id="qr" style="margin:12px 0;"></div>
 
-    <p>Зритель: <span id="online" style="color:#b91c1c">офлайн</span></p>
+    <p>Зритель: <span id="online" style="color:#b91c1c">офлайн</span>
+      <span id="platformIcons" style="margin-left:8px; display:inline-flex; gap:6px; align-items:center; vertical-align:middle">
+        <span data-slot="1" class="icon-slot" style="color:#6b7280">A</span>
+        <span data-slot="2" class="icon-slot" style="color:#6b7280">i</span>
+        <span data-slot="3" class="icon-slot" style="color:#6b7280">A</span>
+        <span data-slot="4" class="icon-slot" style="color:#6b7280">i</span>
+      </span>
+    </p>
 
     <button id="clearBtn" type="button">Очистить</button>
 
@@ -51,6 +58,21 @@
 
     socket.on('viewer-online', () => setOnline(true));
     socket.on('viewer-offline', () => setOnline(false));
+
+    socket.on('viewer-count', ({ count }) => {
+      setOnline(count > 0);
+      onlineEl.textContent = count > 1 ? `онлайн (${count})` : (count === 1 ? 'онлайн' : 'офлайн');
+    });
+
+    socket.on('viewer-slots', ({ slots }) => {
+      document.querySelectorAll('#platformIcons .icon-slot').forEach(el => {
+        const slot = parseInt(el.dataset.slot);
+        const active = slots.includes(slot);
+        el.style.background = active ? '#22c55e' : 'transparent';
+        el.style.borderColor = active ? '#22c55e' : '#6b7280';
+        el.style.color = active ? '#ffffff' : '#6b7280';
+      });
+    });
 
     const log = document.getElementById('log');
     let logHistory = [];
