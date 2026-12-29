@@ -139,6 +139,24 @@ body[data-platform="android"] .notes-header {
   font-size: 0.95rem;
 }
 
+/* Иконки слотов зрителей */
+.icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #6b7280;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: system-ui, sans-serif;
+  line-height: 1;
+  color: #6b7280;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
 /* ===== iOS: Apple Notes (тема следует системной) ===== */
 body[data-platform="ios"] {
   --ios-bg: #ffffff;
@@ -339,4 +357,3 @@ body[data-platform="android"] {
   color: var(--and-accent);
   font-size: 14px;
 }
-
