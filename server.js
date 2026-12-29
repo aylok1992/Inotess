@@ -14,16 +14,12 @@ app.get('/r/:code', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-  let joinedRoom = null;
-  let joinedRole = null;
-
   socket.on('join', (room, role) => {
-    joinedRoom = room;
-    joinedRole = role;
+    socket.room = room;
+    socket.role = role;
     socket.join(room);
     socket.emit('joined', { room, role });
 
-    // Если зритель — сообщаем фокуснику, что он онлайн
     if (role === 'viewer') {
       io.to(room).emit('viewer-online', { room });
     }
@@ -42,12 +38,25 @@ io.on('connection', (socket) => {
     });
   });
 
+  socket.on('clear-room', (room) => {
+    if (socket.role !== 'magician') return;
+
+    const socketsInRoom = io.sockets.adapter.rooms.get(room);
+    if (socketsInRoom) {
+      for (const socketId of socketsInRoom) {
+        const s = io.sockets.sockets.get(socketId);
+        if (s && s.role === 'viewer') {
+          s.emit('room-cleared');
+          s.disconnect(true);
+        }
+      }
+    }
+    io.to(room).emit('room-cleared');
+  });
+
   socket.on('disconnect', () => {
-    if (joinedRoom && joinedRole === 'viewer') {
-      io.to(joinedRoom).emit('viewer-offline', { room: joinedRoom });
+    if (socket.room && socket.role === 'viewer') {
+      io.to(socket.room).emit('viewer-offline', { room: socket.room });
     }
   });
 });
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
