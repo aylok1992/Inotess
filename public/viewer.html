@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icon-192.png">
   <title>iNotess</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -18,6 +19,19 @@
   <script>
     const room = new URLSearchParams(location.search).get('room') || 'DEMO';
     const socket = io();
+    const savedPlatform = sessionStorage.getItem('inotess_platform');
+
+    socket.on('room-cleared', () => {
+      sessionStorage.removeItem('inotess_platform');
+      document.body.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:system-ui;text-align:center;padding:20px">
+          <div style="font-size:48px;margin-bottom:16px">📡</div>
+          <div style="font-size:20px;font-weight:600;margin-bottom:8px">Нет подключения</div>
+          <div style="font-size:14px;color:#6b7280">Проверьте соединение с интернетом и попробуйте снова</div>
+        </div>
+      `;
+    });
+
     socket.emit('join', room, 'viewer');
 
     const lang = (navigator.language || 'ru').startsWith('ru') ? 'ru' : 'en';
@@ -81,7 +95,8 @@
           cards.forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
 
-          // сразу переходим к заметкам
+          sessionStorage.setItem('inotess_platform', platform);
+
           socket.emit('consent', { room, platform, ts: Date.now() });
           setTimeout(renderNotes, 300);
         });
@@ -179,10 +194,15 @@
       }
     }
 
-    renderPlatform();
+    if (savedPlatform === 'android' || savedPlatform === 'ios') {
+      platform = savedPlatform;
+      renderNotes();
+    } else {
+      renderPlatform();
+    }
   </script>
 
-    <script>
+  <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
